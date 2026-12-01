@@ -873,6 +873,7 @@ const UnicoachDashboardPage = () => {
     ianaTimezone: 'Asia/Kolkata',
     bufferMinutes: 10,
     noticePeriodHours: 2,
+    meetingLink: '',
     socialLinks: pickSocialLinks()
   });
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -1138,6 +1139,7 @@ const UnicoachDashboardPage = () => {
         ianaTimezone: res.mentor.ianaTimezone || 'Asia/Kolkata',
         bufferMinutes: res.mentor.bufferMinutes ?? 10,
         noticePeriodHours: res.mentor.noticePeriodHours ?? 2,
+        meetingLink: res.mentor.meetingLink || '',
         socialLinks: pickSocialLinks(res.mentor.socialLinks)
       });
       setLoading(false);
@@ -2347,6 +2349,18 @@ const UnicoachDashboardPage = () => {
       isDone: Boolean((mentor?.bio && mentor.bio.trim().length > 15) || (profileForm?.bio && profileForm.bio.trim().length > 15)),
       category: 'Credibility',
       actionLabel: 'Edit Bio',
+      onAction: () => {
+        setIsEnhanceModalOpen(false);
+        setActiveTab('settings');
+      }
+    },
+    {
+      id: 'meetingLink',
+      title: 'Meeting Room Link Added',
+      desc: 'The Google Meet, Zoom or Teams link every student joins your calls through',
+      isDone: Boolean((mentor?.meetingLink || profileForm?.meetingLink || '').trim()),
+      category: 'Availability',
+      actionLabel: 'Add Link',
       onAction: () => {
         setIsEnhanceModalOpen(false);
         setActiveTab('settings');
@@ -5734,6 +5748,34 @@ const UnicoachDashboardPage = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                   />
                 </div>
+              </div>
+
+              <div className={`rounded-xl border p-4 ${profileForm.meetingLink ? 'border-slate-200 bg-white' : 'border-amber-300 bg-amber-50'}`}>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Your meeting room <span className="text-rose-600">*</span>
+                </label>
+                <p className="text-[11px] text-slate-500 mb-2 leading-relaxed">
+                  Every student joins their call through this one link. Open{' '}
+                  <a href="https://meet.google.com/" target="_blank" rel="noreferrer" className="font-semibold text-indigo-600 underline">meet.google.com</a>
+                  , click <strong>New meeting</strong> &rarr; <strong>Create a meeting for later</strong>, and paste the link it gives you. Zoom and Teams links work too.
+                </p>
+                <input
+                  type="url"
+                  placeholder="https://meet.google.com/abc-defg-hij"
+                  value={profileForm.meetingLink}
+                  onChange={(e) => setProfileForm({ ...profileForm, meetingLink: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono"
+                />
+                {!profileForm.meetingLink && (
+                  <p className="text-[11px] text-amber-800 mt-2 font-semibold">
+                    Until you add this you cannot open any booking slots &mdash; there would be nowhere for the student to go.
+                  </p>
+                )}
+                {profileForm.meetingLink && (
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    Change it later and we move every upcoming booking across, and email those students the new link.
+                  </p>
+                )}
               </div>
 
               <button

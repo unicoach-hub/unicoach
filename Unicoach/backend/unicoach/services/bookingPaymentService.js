@@ -5,15 +5,25 @@ const UnicoachLedger = require('../models/UnicoachLedger');
 const { releaseSlotLock } = require('./lockService');
 const { createMentorTransfer, refundBooking } = require('./routeService');
 const { sendBookingConfirmationEmail, sendDirectOrderConfirmationEmail } = require('./notificationService');
+const { platformOf } = require('./meetingLink');
 
 const DIRECT_SERVICE_TYPES = ['SOP_REVIEW', 'PRIORITY_DM', 'DIGITAL_ASSET'];
 const EMAIL_WAIT_MS = 8000;
 
 const isDirectServiceType = (type) => DIRECT_SERVICE_TYPES.includes(type);
 
-const generateMeetLink = () => {
-  const meetCode = `${crypto.randomBytes(3).toString('hex')}-${crypto.randomBytes(4).toString('hex')}-${crypto.randomBytes(3).toString('hex')}`;
-  return { platform: 'GOOGLE_MEET', joinUrl: `https://meet.google.com/${meetCode}`, meetingId: meetCode };
+/**
+ * The room the student joins: the creator's own, pasted into their profile.
+ *
+ * We used to invent a Google Meet code here. It read like a real link and went
+ * out in the confirmation email, but no such meeting existed, so the student
+ * met nobody. A creator cannot open slots without a link any more, so an empty
+ * one here only happens to bookings made before that rule.
+ */
+const meetingFor = (mentor) => {
+  const joinUrl = (mentor?.meetingLink || '').trim();
+  if (!joinUrl) return { platform: '', joinUrl: '', meetingId: '' };
+  return { platform: mentor.meetingPlatform || platformOf(joinUrl), joinUrl, meetingId: '' };
 };
 
 const loadBooking = (filter) => UnicoachBooking.findOne(filter)
@@ -90,7 +100,7 @@ async function finalizeBookingPayment(bookingRef, { paymentId, orderId = '', sig
   }
 
   if (!isDirectServiceType(serviceType) && !booking.meeting?.joinUrl) {
-    booking.meeting = generateMeetLink();
+    booking.meeting = meetingFor(booking.mentorId);
   }
 
   if (serviceType === 'PRIORITY_DM' || serviceType === 'SOP_REVIEW') {

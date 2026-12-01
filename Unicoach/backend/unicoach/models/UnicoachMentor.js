@@ -51,6 +51,11 @@ const unicoachMentorSchema = new mongoose.Schema({
   // Financial Safety Hold
   payoutHoldRemainingBookings: { type: Number, default: 3 }, // First 3 bookings held 7 days against scams
   
+  // The creator's own meeting room, pasted in from Google Meet / Zoom / Teams.
+  // Every 1:1 booking is sent to this link, so a creator cannot open slots without it.
+  meetingLink: { type: String, default: '', trim: true },
+  meetingPlatform: { type: String, default: '', trim: true },
+
   // Social Links (set from the mentor dashboard, shown as icons on the public profile)
   socialLinks: {
     linkedin: { type: String, default: '' },

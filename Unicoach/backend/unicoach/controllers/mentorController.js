@@ -8,6 +8,7 @@ const UnicoachPayout = require('../models/UnicoachPayout');
 const UnicoachNotification = require('../models/UnicoachNotification');
 const { validateHandle } = require('../middlewares/slugValidator');
 const { cleanSocialLinks } = require('../services/socialLinks');
+const { cleanMeetingLink } = require('../services/meetingLink');
 const { refreshMentorStats } = require('../services/mentorStatsService');
 const { storeUpload } = require('../services/fileStorageService');
 const { generateDaySlots, getZonedDateToUtc } = require('../services/timezoneService');
@@ -20,6 +21,13 @@ const {
  * POST /api/unicoach/mentors
  * Register or update mentor profile
  */
+// Slots are a promise to meet someone. Without a room there is nowhere to meet.
+const requireMeetingLink = (mentor) => {
+  if ((mentor.meetingLink || '').trim()) return null;
+  const how = 'Add your meeting link first. Open meet.google.com, create a meeting for later, copy the link, and paste it in Settings under "Your meeting room" — every student joins their call through it.';
+  return { error: how, message: how, needs: 'meetingLink' };
+};
+
 const createOrUpdateMentor = async (req, res) => {
   try {
     const { 
@@ -35,7 +43,8 @@ const createOrUpdateMentor = async (req, res) => {
       ianaTimezone, 
       bufferMinutes, 
       noticePeriodHours, 
-      socialLinks 
+      socialLinks,
+      meetingLink
     } = req.body;
 
     const validation = validateHandle(handle);
@@ -53,6 +62,16 @@ const createOrUpdateMentor = async (req, res) => {
         return res.status(400).json({ error: result.error });
       }
       cleanLinks = result.links;
+    }
+
+    // Same idea for the meeting room: a save that leaves it out keeps what is stored
+    let meeting = null;
+    if (meetingLink !== undefined) {
+      const result = cleanMeetingLink(meetingLink);
+      if (result.error) {
+        return res.status(400).json({ error: result.error });
+      }
+      meeting = result;
     }
 
     // Ownership comes ONLY from the authenticated user, never from req.body.email
@@ -100,7 +119,8 @@ const createOrUpdateMentor = async (req, res) => {
       ianaTimezone: ianaTimezone || 'Asia/Kolkata',
       bufferMinutes: bufferMinutes ?? 10,
       noticePeriodHours: noticePeriodHours ?? 2,
-      ...(cleanLinks && { socialLinks: cleanLinks })
+      ...(cleanLinks && { socialLinks: cleanLinks }),
+      ...(meeting && { meetingLink: meeting.link, meetingPlatform: meeting.platform })
     };
 
     let mentor;
@@ -116,9 +136,19 @@ const createOrUpdateMentor = async (req, res) => {
       mentor = await UnicoachMentor.create({ ...updateFields, email: userEmail, userId: user._id });
     }
 
+    // A new room means every student already booked is holding the old link
+    let movedBookings = null;
+    if (meeting && meeting.link && meeting.link !== (ownMentor?.meetingLink || '')) {
+      const { retargetUpcomingBookings } = require('../services/bookingMeeting');
+      movedBookings = await retargetUpcomingBookings(mentor);
+    }
+
     res.status(201).json({
       success: true,
-      message: `Mentor @${mentor.handle} profile successfully saved!`,
+      message: movedBookings?.updated
+        ? `Profile saved. ${movedBookings.updated} upcoming booking${movedBookings.updated === 1 ? '' : 's'} moved to your new meeting link, and the student${movedBookings.updated === 1 ? ' was' : 's were'} emailed.`
+        : `Mentor @${mentor.handle} profile successfully saved!`,
+      movedBookings,
       mentor
     });
   } catch (err) {
@@ -202,6 +232,9 @@ const publishSlots = async (req, res) => {
     const handle = req.validatedHandle || req.params.handle;
     const mentor = await UnicoachMentor.findOne({ handle });
     if (!mentor) return res.status(404).json({ error: 'Mentor not found.' });
+
+    const needsRoom = requireMeetingLink(mentor);
+    if (needsRoom) return res.status(400).json(needsRoom);
 
     const { dateStr, dates, startTime, endTime, durationMinutes, ianaTimezone, serviceId } = req.body;
     const effectiveTimezone = ianaTimezone || mentor.ianaTimezone || 'Asia/Kolkata';
@@ -695,38 +728,46 @@ const updateMeetingLink = async (req, res) => {
     const { bookingId } = req.params;
     const { joinUrl, platform } = req.body;
 
-    if (!joinUrl || typeof joinUrl !== 'string' || !joinUrl.trim()) {
+    const cleaned = cleanMeetingLink(joinUrl);
+    if (cleaned.error) {
+      return res.status(400).json({ error: cleaned.error });
+    }
+    if (!cleaned.link) {
       return res.status(400).json({ error: 'A valid meeting link URL is required.' });
     }
 
-    const trimmedUrl = joinUrl.trim();
-    if (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://')) {
-      return res.status(400).json({ error: 'Meeting URL must start with http:// or https://' });
-    }
-
-    const booking = await UnicoachBooking.findOne({ _id: bookingId, mentorId: mentor._id });
+    const booking = await UnicoachBooking.findOne({ _id: bookingId, mentorId: mentor._id })
+      .populate('serviceId');
     if (!booking) {
       return res.status(404).json({ error: 'Booking not found.' });
     }
 
-    let detectedPlatform = platform;
-    if (!detectedPlatform) {
-      if (trimmedUrl.includes('zoom.us')) detectedPlatform = 'ZOOM';
-      else if (trimmedUrl.includes('meet.google.com')) detectedPlatform = 'GOOGLE_MEET';
-      else detectedPlatform = 'CUSTOM';
-    }
-
     booking.meeting = {
-      platform: detectedPlatform,
-      joinUrl: trimmedUrl,
+      platform: platform || cleaned.platform || 'CUSTOM',
+      joinUrl: cleaned.link,
       meetingId: booking.meeting?.meetingId || ''
     };
 
     await booking.save();
 
+    // The student is holding whatever link we emailed them, so send the new one
+    let emailed = false;
+    if (booking.studentEmail) {
+      try {
+        const { sendBookingConfirmationEmail } = require('../services/notificationService');
+        const result = await sendBookingConfirmationEmail(booking, mentor, booking.serviceId);
+        emailed = Boolean(result?.success);
+      } catch (mailErr) {
+        console.error('Could not resend the booking email:', mailErr.message);
+      }
+    }
+
     return res.json({
       success: true,
-      message: 'Meeting link updated successfully.',
+      message: emailed
+        ? `Meeting link updated, and ${booking.studentEmail} has been emailed the new link.`
+        : 'Meeting link updated. The student could not be emailed — send them the link yourself.',
+      emailed,
       meeting: booking.meeting
     });
   } catch (err) {
@@ -853,6 +894,9 @@ const createSingleSlot = async (req, res) => {
     const mentor = await UnicoachMentor.findOne({ handle });
     if (!mentor) return res.status(404).json({ error: 'Mentor not found.' });
 
+    const needsRoom = requireMeetingLink(mentor);
+    if (needsRoom) return res.status(400).json(needsRoom);
+
     const { dateStr, timeStr, durationMinutes = 30, ianaTimezone, serviceId } = req.body;
     if (!dateStr || !timeStr) {
       return res.status(400).json({ error: 'dateStr (YYYY-MM-DD) and timeStr (HH:MM) are required.' });
@@ -923,6 +967,9 @@ const copySlots = async (req, res) => {
     const handle = req.validatedHandle || req.params.handle;
     const mentor = await UnicoachMentor.findOne({ handle });
     if (!mentor) return res.status(404).json({ error: 'Mentor not found.' });
+
+    const needsRoom = requireMeetingLink(mentor);
+    if (needsRoom) return res.status(400).json(needsRoom);
 
     const { sourceDateStr, targetDateStr } = req.body;
     if (!sourceDateStr || !targetDateStr) {
