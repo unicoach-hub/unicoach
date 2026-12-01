@@ -6,6 +6,7 @@ import StatsCard from '../components/StatsCard';
 import API from '../api/axios';
 import { getCachedData, invalidateCache, fetchWithCache } from '../utils/cache';
 import { DeleteOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
+import { fmtDate } from '../utils/datetime';
 
 const Users = () => {
   const cachedUsers = getCachedData('/admin/users:list');
@@ -57,7 +58,7 @@ const Users = () => {
     { title: 'Email', dataIndex: 'email', key: 'email', render: (text) => <span style={{ color: 'var(--ux-text-2)' }}>{text}</span> },
     { title: 'Phone', dataIndex: 'phone', key: 'phone', render: (text) => <span style={{ color: 'var(--ux-text-2)' }}>{text}</span> },
     { title: 'Role', dataIndex: 'role', key: 'role', render: (role) => <span className={`nx-status ${role === 'admin' ? 'nx-status--dark' : 'nx-status--neutral'}`}>{role}</span> },
-    { title: 'Joined', dataIndex: 'createdAt', key: 'createdAt', render: (d) => <span style={{ color: 'var(--ux-text-3)', fontSize: 13 }}>{new Date(d).toLocaleDateString()}</span> },
+    { title: 'Joined', dataIndex: 'createdAt', key: 'createdAt', render: (d) => <span style={{ color: 'var(--ux-text-3)', fontSize: 13 }}>{fmtDate(d)}</span> },
     {
       title: 'Actions', key: 'actions',
       render: (_, record) => (

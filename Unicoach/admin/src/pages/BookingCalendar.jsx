@@ -10,6 +10,7 @@ import Header from '../components/Header';
 import CrmSubNav from '../components/CrmSubNav';
 import API from '../api/axios';
 import { getFormShareLink } from '../config';
+import { fmtDate } from '../utils/datetime';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -515,7 +516,7 @@ const BookingCalendar = () => {
               <div style={{ padding: '12px 14px', background: 'var(--ux-surface-2)', border: '1px solid var(--ux-line-2)', borderRadius: 16 }}>
                 <span style={{ fontSize: 11.5, color: 'var(--ux-text-3)', fontWeight: 600 }}>Booking date</span>
                 <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ux-ink)', marginTop: 2 }}>
-                  <CalendarOutlined style={{ marginRight: 6, color: 'var(--ux-text-3)' }} />{new Date(selectedSlotDetail.bookingDate).toLocaleDateString()}
+                  <CalendarOutlined style={{ marginRight: 6, color: 'var(--ux-text-3)' }} />{fmtDate(selectedSlotDetail.bookingDate)}
                 </div>
               </div>
             </div>

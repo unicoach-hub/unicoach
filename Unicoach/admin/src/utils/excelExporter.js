@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { fmtDate } from './datetime';
 
 function getColumnWidths(dataRows) {
   if (!dataRows || dataRows.length === 0) return [];
@@ -69,7 +70,7 @@ export function exportScholarshipsToExcel(scholarships = [], filename = `UniCoac
       'Country': s.country || 'Global',
       'Funding Type': s.fundingType || 'N/A',
       'Amount / Coverage': s.awardCoverage || (s.amount?.value ? `${s.amount.value} ${s.amount.currency || 'USD'}` : 'Varies'),
-      'Deadline': s.deadline?.date ? new Date(s.deadline.date).toLocaleDateString() : (s.deadlineDate || 'Rolling'),
+      'Deadline': s.deadline?.date ? fmtDate(s.deadline.date, '') : (s.deadlineDate || 'Rolling'),
       'Min GPA': s.eligibility?.minGpa || 'N/A',
       'Min IELTS': s.eligibility?.minIelts || 'N/A',
       'Degrees': Array.isArray(s.eligibility?.degreeLevels) ? s.eligibility.degreeLevels.join(', ') : 'All',

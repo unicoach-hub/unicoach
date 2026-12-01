@@ -7,6 +7,7 @@ import API from '../api/axios';
 import { usePermissions } from '../utils/permissions';
 import { getCachedData, invalidateCache, fetchWithCache } from '../utils/cache';
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, NotificationOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { fmtDate } from '../utils/datetime';
 
 const { Option } = Select;
 
@@ -92,7 +93,7 @@ const News = () => {
     { title: 'Slug', dataIndex: 'slug', key: 'slug', render: (text) => <span style={{ color: 'var(--ux-text-3)', fontSize: 12 }}>{text}</span> },
     { title: 'Category', dataIndex: 'category', key: 'category', render: (text) => <span className="nx-status nx-status--neutral">{text || 'General'}</span> },
     { title: 'Status', key: 'status', render: (_, record) => renderStatus(record) },
-    { title: 'Date', dataIndex: 'createdAt', key: 'createdAt', render: (date) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{new Date(date).toLocaleDateString()}</span> },
+    { title: 'Date', dataIndex: 'createdAt', key: 'createdAt', render: (date) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{fmtDate(date)}</span> },
     {
       title: 'Actions', key: 'actions',
       render: (_, record) => (

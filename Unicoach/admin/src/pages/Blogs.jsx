@@ -16,6 +16,7 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons';
 import AiBlogGeneratorModal from '../components/AiBlogGeneratorModal';
+import { fmtDate } from '../utils/datetime';
 
 const { Option } = Select;
 
@@ -115,7 +116,7 @@ const Blogs = () => {
     },
     {
       title: 'Date', dataIndex: 'createdAt', key: 'createdAt',
-      render: (date) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{new Date(date).toLocaleDateString()}</span>,
+      render: (date) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{fmtDate(date)}</span>,
     },
     {
       title: 'Actions', key: 'actions',

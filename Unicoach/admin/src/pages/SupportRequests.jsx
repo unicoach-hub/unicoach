@@ -24,6 +24,7 @@ import Header from '../components/Header';
 import { getApiUrl } from '../config';
 import './SupportRequests.css';
 import { plainTextToHtml, stripTagsExceptBr } from '../utils/escapeHtml';
+import { fmtTime } from '../utils/datetime';
 
 const EVENT_CATEGORY = 'Event Registration';
 
@@ -1036,7 +1037,7 @@ const SupportRequests = () => {
             const dateStr =
               createdDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
               ', ' +
-              createdDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+              fmtTime(createdDate);
 
             return (
               <div key={req._id} className="sr-card-item">

@@ -7,6 +7,7 @@ import API from '../api/axios';
 import { usePermissions } from '../utils/permissions';
 import { getCachedData, invalidateCache, fetchWithCache } from '../utils/cache';
 import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, CalendarOutlined, ClockCircleOutlined, TeamOutlined } from '@ant-design/icons';
+import { fmtDate } from '../utils/datetime';
 
 const { Option } = Select;
 
@@ -208,8 +209,8 @@ const Events = () => {
     { title: 'Category', dataIndex: 'category', key: 'category', render: (cat) => getCategoryTag(cat) },
     { title: 'Speaker', dataIndex: 'speaker', key: 'speaker', render: (text) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{text || '—'}</span> },
     { title: 'Location', dataIndex: 'location', key: 'location', render: (text) => <span style={{ color: 'var(--ux-text-2)' }}>{text || '—'}</span> },
-    { title: 'Start Date', dataIndex: 'eventStart', key: 'eventStart', render: (d) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{d ? new Date(d).toLocaleDateString() : '—'}</span> },
-    { title: 'End Date', dataIndex: 'eventEnd', key: 'eventEnd', render: (d) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{d ? new Date(d).toLocaleDateString() : '—'}</span> },
+    { title: 'Start Date', dataIndex: 'eventStart', key: 'eventStart', render: (d) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{fmtDate(d)}</span> },
+    { title: 'End Date', dataIndex: 'eventEnd', key: 'eventEnd', render: (d) => <span style={{ color: 'var(--ux-text-2)', fontSize: 13 }}>{fmtDate(d)}</span> },
     { title: 'Status', key: 'status', render: (_, record) => renderStatus(record) },
     {
       title: 'Registrations', key: 'registrations',

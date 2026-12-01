@@ -47,6 +47,7 @@ import {
   AppstoreOutlined, NodeIndexOutlined
 } from '@ant-design/icons';
 
+import { fmtDate } from '../utils/datetime';
 const { Option } = Select;
 
 
@@ -1662,7 +1663,7 @@ const Leads = ({ view = 'all' }) => {
                     )}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 12px', marginTop: '6px', fontSize: '12.5px', color: 'var(--ux-text-2)' }}>
-                    <span>Registered: <strong style={{ color: 'var(--ux-ink)', fontWeight: 600 }}>{new Date(selectedLead.createdAt).toLocaleDateString()}</strong></span>
+                    <span>Registered: <strong style={{ color: 'var(--ux-ink)', fontWeight: 600 }}>{fmtDate(selectedLead.createdAt)}</strong></span>
                     <span>•</span>
                     <span>Source: <strong style={{ color: 'var(--ux-ink)', fontWeight: 600 }}>{selectedLead.source}</strong></span>
                     {selectedLead.latestSource && selectedLead.latestSource !== selectedLead.source && (
@@ -1670,7 +1671,7 @@ const Leads = ({ view = 'all' }) => {
                         <span>•</span>
                         <span>
                           Latest enquiry: <strong style={{ color: 'var(--ux-brand-strong)', fontWeight: 600 }}>{selectedLead.latestSource}</strong>
-                          {selectedLead.lastInquiryAt && ` (${new Date(selectedLead.lastInquiryAt).toLocaleDateString()})`}
+                          {selectedLead.lastInquiryAt && ` (${fmtDate(selectedLead.lastInquiryAt)})`}
                         </span>
                       </>
                     )}
@@ -1922,7 +1923,7 @@ const Leads = ({ view = 'all' }) => {
                             <div style={{ color: 'var(--ux-ink)', fontSize: '12.5px', fontWeight: 600 }}>{u.name}</div>
                             <div style={{ color: 'var(--ux-text-3)', fontSize: '11.5px' }}>{u.country} {u.source ? `• ${u.source}` : ''}</div>
                           </div>
-                          <span style={{ color: 'var(--ux-text-3)', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}>{new Date(u.date).toLocaleDateString()}</span>
+                          <span style={{ color: 'var(--ux-text-3)', fontSize: '11px', fontWeight: 500, whiteSpace: 'nowrap' }}>{fmtDate(u.date)}</span>
                         </div>
                       ))}
                     </div>
@@ -1998,7 +1999,7 @@ const Leads = ({ view = 'all' }) => {
                         Next follow-up scheduled
                       </span>
                       <div style={{ color: 'var(--ux-ink)', fontSize: '14px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <CalendarOutlined /> {new Date(selectedLead.nextFollowUpDate).toLocaleDateString()}
+                        <CalendarOutlined /> {fmtDate(selectedLead.nextFollowUpDate)}
                         {(() => {
                           const b = followUpBucket(selectedLead);
                           const box = FU_BOXES.find((x) => x.key === b);

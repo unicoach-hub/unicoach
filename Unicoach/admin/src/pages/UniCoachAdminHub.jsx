@@ -44,6 +44,7 @@ import Header from '../components/Header';
 import API from '../api/axios';
 import MentorDetailDrawer from '../components/MentorDetailDrawer';
 import { getFrontendUrl } from '../config';
+import { fmtDateTime } from '../utils/datetime';
 
 // --- Razorpay Route helpers ---------------------------------------------------
 
@@ -1161,7 +1162,7 @@ const UniCoachAdminHub = () => {
               </span>
             )}
             <span>
-              {r.startUtc ? new Date(r.startUtc).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' }) : 'Direct Delivery'}
+              {r.startUtc ? fmtDateTime(r.startUtc) : 'Direct Delivery'}
             </span>
           </div>
         </div>
@@ -1235,10 +1236,10 @@ const UniCoachAdminHub = () => {
               </span>
             </Tooltip>
             {status === 'ON_HOLD' && s.onHoldUntil && (
-              <span style={{ fontSize: 11, color: TEXT_2 }}>until {new Date(s.onHoldUntil).toLocaleString()}</span>
+              <span style={{ fontSize: 11, color: TEXT_2 }}>until {fmtDateTime(s.onHoldUntil)}</span>
             )}
             {status === 'RELEASED' && s.releasedAt && (
-              <span style={{ fontSize: 11, color: TEXT_2 }}>{new Date(s.releasedAt).toLocaleString()}</span>
+              <span style={{ fontSize: 11, color: TEXT_2 }}>{fmtDateTime(s.releasedAt)}</span>
             )}
             {s.lastError && (
               <span style={{ fontSize: 11, color: DANGER, maxWidth: 170, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={s.lastError}>
@@ -1371,7 +1372,7 @@ const UniCoachAdminHub = () => {
       dataIndex: 'timestamp',
       key: 'timestamp',
       width: 160,
-      render: (d) => <span style={{ fontSize: 12.5, color: TEXT_2 }}>{new Date(d).toLocaleString()}</span>
+      render: (d) => <span style={{ fontSize: 12.5, color: TEXT_2 }}>{fmtDateTime(d)}</span>
     },
     {
       title: 'Account',
@@ -1512,7 +1513,7 @@ const UniCoachAdminHub = () => {
       width: 200,
       render: (_, r) => (
         <div style={{ fontSize: 11.5, color: TEXT_2, lineHeight: 1.6 }}>
-          <div>Req: {new Date(r.createdAt || r.requestedAt).toLocaleString()}</div>
+          <div>Req: {fmtDateTime(r.createdAt || r.requestedAt)}</div>
           {r.transactionRef && (
             <div style={{ color: INK, fontWeight: 600 }}>UTR: {r.transactionRef}</div>
           )}
@@ -2341,7 +2342,7 @@ const UniCoachAdminHub = () => {
           ) : (
             <div style={{ background: '#fef3c7', borderRadius: 16, padding: '10px 14px', fontSize: 12.5, color: WARNING, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
               <ClockCircleOutlined style={{ marginTop: 3 }} />
-              <span>Awaiting response from mentor within SLA deadline ({selectedBookingForDm?.priorityDm?.deliveryDueUtc ? new Date(selectedBookingForDm.priorityDm.deliveryDueUtc).toLocaleString() : '48 Hours'}).</span>
+              <span>Awaiting response from mentor within SLA deadline ({fmtDateTime(selectedBookingForDm?.priorityDm?.deliveryDueUtc, '48 Hours')}).</span>
             </div>
           )}
         </div>
