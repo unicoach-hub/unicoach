@@ -21,11 +21,15 @@ const {
  * POST /api/unicoach/mentors
  * Register or update mentor profile
  */
+// Services that put the creator face to face with a student. The rest (an SOP
+// review, a Priority DM, a file) never need a room.
+const MEETS_FACE_TO_FACE = (type) => !['SOP_REVIEW', 'PRIORITY_DM', 'DIGITAL_ASSET'].includes(type);
+
 // Slots are a promise to meet someone. Without a room there is nowhere to meet.
 const requireMeetingLink = (mentor) => {
   if ((mentor.meetingLink || '').trim()) return null;
   const how = 'Add your meeting link first. Open meet.google.com, create a meeting for later, copy the link, and paste it in Settings under "Your meeting room" — every student joins their call through it.';
-  return { error: how, message: how, needs: 'meetingLink' };
+  return { error: how, message: how, needs: 'meetingLink', code: 'MEETING_LINK_REQUIRED' };
 };
 
 const createOrUpdateMentor = async (req, res) => {
@@ -194,6 +198,11 @@ const createService = async (req, res) => {
         error: 'Please add your Bank Account or UPI payout details before creating or publishing services.',
         code: 'PAYOUT_DETAILS_REQUIRED'
       });
+    }
+
+    if (MEETS_FACE_TO_FACE(type || 'ONE_ON_ONE')) {
+      const needsRoom = requireMeetingLink(mentor);
+      if (needsRoom) return res.status(400).json({ ...needsRoom, code: 'MEETING_LINK_REQUIRED' });
     }
 
     const service = new UnicoachService({

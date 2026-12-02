@@ -876,6 +876,9 @@ const UnicoachDashboardPage = () => {
     meetingLink: '',
     socialLinks: pickSocialLinks()
   });
+  const [meetingRoomDraft, setMeetingRoomDraft] = useState('');
+  const [savingMeetingRoom, setSavingMeetingRoom] = useState(false);
+  const [showMeetingRoomPrompt, setShowMeetingRoomPrompt] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
 
@@ -1142,6 +1145,7 @@ const UnicoachDashboardPage = () => {
         meetingLink: res.mentor.meetingLink || '',
         socialLinks: pickSocialLinks(res.mentor.socialLinks)
       });
+      setMeetingRoomDraft(res.mentor.meetingLink || '');
       setLoading(false);
       setResolvingMyProfile(false);
       // Fetch coupons, priority DMs, payouts and notifications in background
@@ -1214,6 +1218,9 @@ const UnicoachDashboardPage = () => {
   const handleCreateService = async (e) => {
     e.preventDefault();
     if (!newService.title.trim()) return;
+    // A call you cannot host is not a service
+    const needsRoom = !['SOP_REVIEW', 'PRIORITY_DM', 'DIGITAL_ASSET'].includes(newService.type);
+    if (needsRoom && blockedWithoutRoom()) return;
     if (newService.isCustom && !newService.customLabel.trim()) {
       setFeedback({ type: 'error', text: 'Give your custom service a name, e.g. Mock Interview.' });
       return;
@@ -1356,6 +1363,7 @@ const UnicoachDashboardPage = () => {
   // Handler for publishing slots (supports single day or multi-day bulk)
   const handlePublishSlots = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (blockedWithoutRoom()) return;
     setActionLoading(true);
     try {
       const datesToPublish = selectedSlotDates && selectedSlotDates.length > 0
@@ -1429,6 +1437,7 @@ const UnicoachDashboardPage = () => {
   // Handler for adding a single discrete slot to calendar
   const handleCreateSingleSlot = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (blockedWithoutRoom()) return;
     if (!quickAddModal.dateStr || !quickAddModal.timeStr) return;
     setActionLoading(true);
     try {
@@ -1452,6 +1461,7 @@ const UnicoachDashboardPage = () => {
   // Handler for copying an entire day's slots to another day
   const handleCopySlots = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (blockedWithoutRoom()) return;
     if (!copyScheduleModal.sourceDateStr || !copyScheduleModal.targetDateStr) return;
     setActionLoading(true);
     try {
@@ -1496,6 +1506,7 @@ const UnicoachDashboardPage = () => {
 
   // UniCoach-Style: Publish Weekly Recurring Hours for next X days
   const handlePublishWeeklySchedule = async () => {
+    if (blockedWithoutRoom()) return;
     setActionLoading(true);
     try {
       const activeDaysMap = {};
@@ -1729,6 +1740,54 @@ const UnicoachDashboardPage = () => {
   };
 
   // Handler for updating profile settings
+  // A creator without a meeting room has nowhere to put the students who book them,
+  // so everything that opens a slot waits until this is filled in.
+  const hasMeetingRoom = Boolean((data?.mentor?.meetingLink || '').trim());
+
+  const saveMeetingRoom = async () => {
+    const link = (meetingRoomDraft || '').trim();
+    if (!link) {
+      setFeedback({ type: 'error', text: 'Paste your meeting link first.' });
+      return;
+    }
+    setSavingMeetingRoom(true);
+    try {
+      const res = await updateMentorProfile({ ...profileForm, handle, meetingLink: link });
+      setFeedback({
+        type: 'success',
+        text: res?.message || 'Meeting room saved. Every booking will now send students here.'
+      });
+      await loadDashboard(handle);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setSavingMeetingRoom(false);
+    }
+  };
+
+  // Returns true when the action must stop
+  const blockedWithoutRoom = () => {
+    if (hasMeetingRoom) return false;
+    setFeedback({
+      type: 'error',
+      text: 'Add your meeting link first — a slot is a promise to meet someone, and right now there is nowhere for them to go. The box is at the top of this page.'
+    });
+    setShowMeetingRoomPrompt(true);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
+  };
+
+  // Creators who set everything up before this rule existed are told once, on arrival
+  useEffect(() => {
+    if (!data?.mentor) return;
+    if (hasMeetingRoom) return;
+    if (mentorTour.open) return;        // one thing at a time on a first visit
+    const alreadySellingCalls = (data.services || []).some(
+      (svc) => !['SOP_REVIEW', 'PRIORITY_DM', 'DIGITAL_ASSET'].includes(svc.serviceType)
+    );
+    if (alreadySellingCalls) setShowMeetingRoomPrompt(true);
+  }, [data?.mentor?._id, hasMeetingRoom, mentorTour.open]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setActionLoading(true);
@@ -2786,6 +2845,91 @@ const UnicoachDashboardPage = () => {
               <button type="button" onClick={() => setFeedback(null)} className="cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
+            </div>
+          )}
+
+            {showMeetingRoomPrompt && !hasMeetingRoom && !mentorTour.open && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+                <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xl max-w-md w-full animate-in fade-in zoom-in-95 duration-150">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-xl mb-3">📹</div>
+                  <h4 className="text-base font-bold text-slate-900">One thing left on your profile</h4>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    You are selling 1:1 calls, but you have not told us where they happen. Add your meeting link and
+                    every booking &mdash; including the ones already on your calendar &mdash; will send students there.
+                  </p>
+                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                    Open <a href="https://meet.google.com/" target="_blank" rel="noreferrer" className="font-semibold text-indigo-600 underline">meet.google.com</a>,
+                    click <strong>New meeting</strong> &rarr; <strong>Create a meeting for later</strong>, and paste the link below. Once is enough.
+                  </p>
+                  <input
+                    type="url"
+                    autoFocus
+                    placeholder="https://meet.google.com/abc-defg-hij"
+                    value={meetingRoomDraft}
+                    onChange={(e) => setMeetingRoomDraft(e.target.value)}
+                    className="w-full mt-4 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
+                  />
+                  <div className="flex gap-2 mt-4">
+                    <button
+                      type="button"
+                      onClick={async () => { await saveMeetingRoom(); }}
+                      disabled={savingMeetingRoom}
+                      className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      {savingMeetingRoom ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save link'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMeetingRoomPrompt(false)}
+                      className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition-colors cursor-pointer"
+                    >
+                      Later
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-3">
+                    Until it is saved you cannot open new booking slots.
+                  </p>
+                </div>
+              </div>
+            )}
+
+          {/* Nothing works without a room to put the students in */}
+          {mentor && !hasMeetingRoom && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border-2 border-amber-400 shadow-sm animate-in fade-in duration-300">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center flex-shrink-0 text-lg">
+                  📹
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900">Add your meeting link to run 1:1 sessions</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Students join every call through one link of yours. Open{' '}
+                    <a href="https://meet.google.com/" target="_blank" rel="noreferrer" className="font-semibold text-indigo-600 underline">meet.google.com</a>
+                    {' '}&rarr; <strong>New meeting</strong> &rarr; <strong>Create a meeting for later</strong>, copy the link, and paste it here.
+                    You only do this once &mdash; the same link works for every session.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2 mt-3">
+                    <input
+                      type="url"
+                      placeholder="https://meet.google.com/abc-defg-hij"
+                      value={meetingRoomDraft}
+                      onChange={(e) => setMeetingRoomDraft(e.target.value)}
+                      className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={saveMeetingRoom}
+                      disabled={savingMeetingRoom}
+                      className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    >
+                      {savingMeetingRoom ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save link'}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-amber-800 font-semibold mt-2">
+                    Until this is saved you cannot open booking slots &mdash; students would be sent nowhere.
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 
@@ -4062,6 +4206,7 @@ const UnicoachDashboardPage = () => {
                             <button
                               type="button"
                               onClick={async () => {
+                                if (blockedWithoutRoom()) return;
                                 setActionLoading(true);
                                 try {
                                   await publishMentorSlots(handle, {
@@ -4087,6 +4232,7 @@ const UnicoachDashboardPage = () => {
                             <button
                               type="button"
                               onClick={async () => {
+                                if (blockedWithoutRoom()) return;
                                 setActionLoading(true);
                                 try {
                                   await publishMentorSlots(handle, {
