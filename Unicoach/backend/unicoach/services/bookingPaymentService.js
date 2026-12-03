@@ -22,7 +22,7 @@ const isDirectServiceType = (type) => DIRECT_SERVICE_TYPES.includes(type);
  */
 const meetingFor = (mentor) => {
   const joinUrl = (mentor?.meetingLink || '').trim();
-  if (!joinUrl) return { platform: '', joinUrl: '', meetingId: '' };
+  if (!joinUrl) return null;
   return { platform: mentor.meetingPlatform || platformOf(joinUrl), joinUrl, meetingId: '' };
 };
 
@@ -100,7 +100,10 @@ async function finalizeBookingPayment(bookingRef, { paymentId, orderId = '', sig
   }
 
   if (!isDirectServiceType(serviceType) && !booking.meeting?.joinUrl) {
-    booking.meeting = meetingFor(booking.mentorId);
+    const room = meetingFor(booking.mentorId);
+    // No room yet: leave the booking as it is. The confirmation email says the
+    // link is coming, and it arrives the moment the creator saves one.
+    if (room) booking.meeting = room;
   }
 
   if (serviceType === 'PRIORITY_DM' || serviceType === 'SOP_REVIEW') {
@@ -220,6 +223,7 @@ function serializeDirectResult(booking) {
 module.exports = {
   DIRECT_SERVICE_TYPES,
   isDirectServiceType,
+  meetingFor,
   finalizeBookingPayment,
   serializeSessionBooking,
   serializeDirectResult

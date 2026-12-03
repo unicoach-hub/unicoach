@@ -107,7 +107,7 @@ const unicoachBookingSchema = new mongoose.Schema({
 
   // Meeting Details
   meeting: {
-    platform: { type: String, enum: ['GOOGLE_MEET', 'ZOOM', 'CUSTOM'], default: 'GOOGLE_MEET' },
+    platform: { type: String, enum: ['GOOGLE_MEET', 'ZOOM', 'TEAMS', 'CUSTOM'], default: 'GOOGLE_MEET' },
     joinUrl: { type: String, default: '' },
     meetingId: { type: String, default: '' },
     password: { type: String, default: '' }
