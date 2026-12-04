@@ -22,6 +22,15 @@ const NOT_PAYABLE_STATES = ['CREATED', 'PAYMENT_PENDING', 'CANCELLED', 'REFUNDED
 
 const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
 
+/**
+ * Demo and seeded bookings from before we took real money.
+ * Razorpay's own ids look like pay_U7XnSc8f9oBuz6; ours were pay_sim_... ,
+ * pay_direct_... and pay_test_... . They were never charged, so paying them
+ * out would be paying a mentor for money that never arrived.
+ */
+const SIMULATED_PAYMENT = /^pay_(sim|direct|test)[_-]/i;
+const isSimulatedPayment = (paymentId) => SIMULATED_PAYMENT.test(String(paymentId || ''));
+
 function netOf(b) {
   const net = Number(b.settlement?.mentorNetINR) || 0;
   if (net > 0) return { amount: round2(net), estimated: false };
@@ -30,6 +39,7 @@ function netOf(b) {
 
 function payoutState(b, now = new Date()) {
   if (!(Number(b.amountPaid) > 0) || !b.payment?.paymentId) return 'NONE';
+  if (isSimulatedPayment(b.payment.paymentId)) return 'NONE';
   if (NOT_PAYABLE_STATES.includes(b.state)) return 'NONE';
   if (ROUTE_HANDLED.includes(b.settlement?.status)) return 'NONE';
   if (b.weeklyPayout?.payoutId) return 'PAID';
@@ -75,4 +85,4 @@ async function payableBookings(match = {}) {
     .filter((b) => b.payoutState !== 'NONE');
 }
 
-module.exports = { payableBookings, payoutState, netOf, nextPayoutDate, COMPLAINT_WINDOW_HOURS };
+module.exports = { payableBookings, payoutState, netOf, nextPayoutDate, isSimulatedPayment, COMPLAINT_WINDOW_HOURS };
