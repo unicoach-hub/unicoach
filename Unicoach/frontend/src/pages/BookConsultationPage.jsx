@@ -125,7 +125,8 @@ const BookConsultationFlow = () => {
           )}
           {loadError && <p className="text-[#D0362E] text-[14px] font-semibold">{loadError}</p>}
           {!cfg && !loadError && <div className="py-20 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#DE5C2B]" /></div>}
-          {cfg && (
+          {cfg?.paused && <PausedNotice />}
+          {cfg && !cfg.paused && (
             <Picker
               cfg={cfg}
               service={service} setService={setService}
@@ -142,6 +143,20 @@ const BookConsultationFlow = () => {
     </Shell>
   );
 };
+
+// Calls switched off in admin: say so plainly instead of showing a calendar with nothing in it
+const PausedNotice = () => (
+  <div className="py-10 text-center">
+    <p className="font-urbanist text-[22px] font-black text-[#16130F]">Our calls are paused right now</p>
+    <p className="mt-3 text-[15px] text-[#3D3830] max-w-md mx-auto">
+      We are not taking new counselling calls for the moment. We would rather say so than give you a
+      time and not turn up.
+    </p>
+    <p className="mt-3 text-[15px] text-[#3D3830] max-w-md mx-auto">
+      Write to us at <a href="mailto:support@unicoach.com" className="font-bold underline decoration-[#D0362E] decoration-2 underline-offset-4">support@unicoach.com</a> and we will answer your questions by email in the meantime.
+    </p>
+  </div>
+);
 
 const SidePanel = ({ cfg }) => (
   <aside className="p-6 sm:p-7 bg-[#FFF6E5] border-b-[3px] lg:border-b-0 lg:border-r-[3px] border-[#16130F] flex flex-col">

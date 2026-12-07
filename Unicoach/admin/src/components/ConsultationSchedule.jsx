@@ -32,12 +32,44 @@ const useAvailability = () => {
     API.get('/admin/consultations/availability').then(({ data }) => setAvail(data)).catch(() => message.error('Could not load your hours'));
   }, []);
   const save = async (next, okText = 'Saved') => {
-    const { data } = await API.put('/admin/consultations/availability', { weekly: next.weekly, overrides: next.overrides });
+    const { data } = await API.put('/admin/consultations/availability', { weekly: next.weekly, overrides: next.overrides, paused: next.paused });
     setAvail((a) => ({ ...a, ...data }));
     message.success(okText);
     return data;
   };
   return [avail, setAvail, save];
+};
+
+/**
+ * Stop taking calls altogether, without wiping the hours.
+ * The booking page then says the calls are paused instead of showing an empty calendar,
+ * and the API turns away anyone who tries anyway.
+ */
+const PauseSwitch = ({ avail, save }) => {
+  const [saving, setSaving] = useState(false);
+  const paused = Boolean(avail?.paused);
+  const toggle = async (on) => {
+    setSaving(true);
+    try {
+      await save({ ...avail, paused: on }, on ? 'Bookings paused — the page now says so' : 'Bookings are open again');
+    } catch (e) {
+      message.error(e.response?.data?.message || 'Could not save');
+    } finally { setSaving(false); }
+  };
+  return (
+    <div className="page-table-card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderLeft: `4px solid ${paused ? '#B91C1C' : 'transparent'}` }}>
+      <Switch checked={paused} loading={saving} onChange={toggle} />
+      <div style={{ flex: 1, minWidth: 240 }}>
+        <div style={{ fontSize: 14, fontWeight: 700 }}>{paused ? 'Bookings are paused' : 'Taking bookings'}</div>
+        <div style={{ fontSize: 12.5, color: 'var(--ux-text-2)' }}>
+          {paused
+            ? 'Nobody can book a call. Your hours are kept, so turning this off brings them straight back.'
+            : 'Turn this on to stop new bookings. Calls already booked are not touched.'}
+        </div>
+      </div>
+      {paused && <Tag color="red">Live site: calls paused</Tag>}
+    </div>
+  );
 };
 
 // Row of hour toggles. Booked hours are locked (and stay open) so a paid call is never dropped.
@@ -141,6 +173,8 @@ export const ConsultCalendar = ({ items = [], onOpen }) => {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      <PauseSwitch avail={avail} save={save} />
+
       <div className="page-table-card" style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 18, fontSize: 13 }}>
         <span><b>1.</b> Click a date</span>
         <span><b>2.</b> Turn the day on or off, and tap the hours you&apos;re free</span>

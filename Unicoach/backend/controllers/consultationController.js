@@ -13,6 +13,9 @@ const { sendTeamAlert, teamInbox } = require('../utils/teamAlert');
 
 const BLOCKING = ['confirmed', 'completed', 'no_show'];
 
+// Shown to anyone who tries to book while calls are switched off in admin
+const PAUSED_MESSAGE = 'Our counselling calls are paused for now. Please check back soon.';
+
 // On startup: give bookings made before the slot lock existed their flag, then make sure the
 // one-booking-per-slot index is built (a failure here is logged loudly, not swallowed)
 if (typeof Consultation.init === 'function' && mongoose.connection) {
@@ -54,6 +57,7 @@ const loadAvailability = async () => {
   return {
     weekly: doc?.weekly && Object.keys(doc.weekly).length ? doc.weekly : DEFAULT_WEEKLY,
     overrides: doc?.overrides || [],
+    paused: Boolean(doc?.paused),
   };
 };
 // Start times offered on one IST date: a date override wins over the weekly hours
@@ -85,8 +89,10 @@ exports.openDays = openDays;
 /** GET /api/consultations/config: services, price and the open slots for the next weeks */
 exports.getConfig = async (req, res) => {
   try {
-    const days = await openDays();
-    return res.json({ price: PRICE_INR, durationMin: DURATION_MIN, groups: GROUPS, services: SERVICES, days });
+    const { paused } = await loadAvailability();
+    // Paused: no open times at all, and the page says why rather than showing an empty calendar
+    const days = paused ? [] : await openDays();
+    return res.json({ price: PRICE_INR, durationMin: DURATION_MIN, groups: GROUPS, services: SERVICES, days, paused });
   } catch (err) {
     console.error('Consultation config error:', err);
     return res.status(500).json({ message: 'Could not load open slots' });
@@ -102,7 +108,11 @@ exports.create = async (req, res) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !TIME_RX.test(String(time))) {
       return res.status(400).json({ message: 'Please pick a day and a time' });
     }
-    if (!slotsForDate(await loadAvailability(), date).includes(time)) {
+    const availability = await loadAvailability();
+    if (availability.paused) {
+      return res.status(503).json({ message: PAUSED_MESSAGE, paused: true });
+    }
+    if (!slotsForDate(availability, date).includes(time)) {
       return res.status(400).json({ message: 'That time is not open. Please pick another slot.' });
     }
     if (!String(name || '').trim() || !/^\S+@\S+\.\S+$/.test(String(email || '')) || String(phone || '').replace(/\D/g, '').length < 10) {
@@ -512,7 +522,7 @@ exports.adminGetAvailability = async (req, res) => {
 /** PUT /api/admin/consultations/availability: replace weekly hours and date overrides */
 exports.adminSaveAvailability = async (req, res) => {
   try {
-    const { weekly = {}, overrides = [] } = req.body || {};
+    const { weekly = {}, overrides = [], paused = false } = req.body || {};
     const cleanWeekly = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [String(d), cleanTimes(weekly[String(d)])]));
     const seen = new Set();
     const cleanOverrides = (Array.isArray(overrides) ? overrides : [])
@@ -522,10 +532,10 @@ exports.adminSaveAvailability = async (req, res) => {
       .slice(0, 400);
     const doc = await ConsultationAvailability.findOneAndUpdate(
       { key: 'default' },
-      { weekly: cleanWeekly, overrides: cleanOverrides },
+      { weekly: cleanWeekly, overrides: cleanOverrides, paused: Boolean(paused) },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     ).lean();
-    return res.json({ weekly: doc.weekly, overrides: doc.overrides, durationMin: DURATION_MIN });
+    return res.json({ weekly: doc.weekly, overrides: doc.overrides, paused: Boolean(doc.paused), durationMin: DURATION_MIN });
   } catch (err) {
     console.error('Availability save error:', err);
     return res.status(500).json({ message: 'Could not save availability' });
