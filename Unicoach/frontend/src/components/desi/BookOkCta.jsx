@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useBookingsOpen } from '../../hooks/useBookingsOpen';
 import { ArrowRight } from 'lucide-react';
 import { TruckArtFrame } from './DesiPop';
 
@@ -24,7 +25,13 @@ const PLATES = [
   { top: 'Baat', value: '1:1', bg: '#13A89E', fg: '#FFFFFF', ring: '#FCE38A' },
 ];
 
-export const BookOkCta = ({
+export const BookOkCta = (props) => {
+  // Calls switched off: no banner at all, rather than one that leads nowhere
+  if (!useBookingsOpen()) return null;
+  return <BookOkCtaBanner {...props} />;
+};
+
+const BookOkCtaBanner = ({
   to = '/book-consultation',
   hi = 'Ek call, sab clear',
   title = 'Book OK Please.',

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BookingsPausedNotice } from '../components/BookingsPausedNotice';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, CalendarCheck, Check, ChevronDown, Compass, FileText, Loader2, Plane, Wallet } from 'lucide-react';
 import { API_BASE_URL } from '../config';
@@ -110,6 +112,7 @@ const JourneyLoop = () => {
 };
 
 const ServiceCard = ({ s, n, price }) => {
+  const bookingsOpen = useBookingsOpen();
   const [open, setOpen] = useState(false);
   const tone = TICKET_TONES[(n - 1) % TICKET_TONES.length];
   const dark = tone.fg === '#FFFFFF';
@@ -139,7 +142,7 @@ const ServiceCard = ({ s, n, price }) => {
       <div className="mt-auto pt-4">
         <div className="pt-3 border-t-2 border-dashed flex items-center justify-between gap-3" style={{ borderColor: dark ? '#FFFFFF66' : '#16130F55' }}>
           <span className="font-['Khand',sans-serif] text-[17px] font-bold">Kiraya: ₹{price || 0}</span>
-          <Link to={`/book-consultation?service=${s.key}`} className="no-shine px-3.5 py-1.5 rounded-full bg-[#16130F] text-white text-[12.5px] font-bold hover:bg-black whitespace-nowrap">Ye ticket lo</Link>
+          {bookingsOpen && <Link to={`/book-consultation?service=${s.key}`} className="no-shine px-3.5 py-1.5 rounded-full bg-[#16130F] text-white text-[12.5px] font-bold hover:bg-black whitespace-nowrap">Ye ticket lo</Link>}
         </div>
       </div>
     </motion.article>
@@ -148,6 +151,7 @@ const ServiceCard = ({ s, n, price }) => {
 
 // /services: every 1:1 call we offer, grouped, each bookable straight into /book-consultation
 const ServicesPage = () => {
+  const bookingsOpen = useBookingsOpen();
   const [cfg, setCfg] = useState(null);
   const [error, setError] = useState('');
 
@@ -182,10 +186,13 @@ const ServicesPage = () => {
             <p className="mt-4 text-[16px] text-slate-600 max-w-lg leading-relaxed">
               Pick what you need help with, choose a time, and talk to our team for {cfg?.durationMin || 60} minutes. Counselling, shortlisting, SOPs, funding and visas, all in one place.
             </p>
+            {!bookingsOpen && <BookingsPausedNotice className="mt-6" />}
             <div className="mt-6 flex flex-wrap gap-3">
+              {bookingsOpen && (
               <Link to="/book-consultation" className="no-shine inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#DE5C2B] hover:bg-[#C04A1D] text-white font-semibold text-[14.5px] transition-colors">
                 Book a consultation <ArrowRight size={16} />
               </Link>
+              )}
               <a href="#all-services" className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-slate-300 bg-white text-slate-800 font-semibold text-[14.5px] hover:border-[#DE5C2B]">
                 See all services
               </a>

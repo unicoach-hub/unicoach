@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { motion } from 'framer-motion';
 import logo from '@/assets/blackunicoachlogo.webp';
 import cap from '@/assets/unicoach-cap.svg';
@@ -53,6 +54,7 @@ const BritishCouncilBadge = ({ className = '' }) => (
 );
 
 const Footer = () => {
+  const bookingsOpen = useBookingsOpen();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -272,7 +274,7 @@ const Footer = () => {
                   to="/contact"
                   className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full bg-[#111111] hover:bg-[#DE5C2B] text-white text-[13px] font-bold transition-all shadow-sm hover:shadow-md hover:shadow-orange-500/20 text-center"
                 >
-                  Book Free Counselling
+                  {bookingsOpen ? 'Book Free Counselling' : 'Contact us'}
                 </Link>
               </li>
             </ul>
@@ -416,7 +418,7 @@ const Footer = () => {
                 to="/contact"
                 className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full bg-[#111111] hover:bg-[#DE5C2B] text-white text-[13px] font-bold shadow-xs transition-colors"
               >
-                Book Free Counselling
+                {bookingsOpen ? 'Book Free Counselling' : 'Contact us'}
               </Link>
             </div>
           </div>

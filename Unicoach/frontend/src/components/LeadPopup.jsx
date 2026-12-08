@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -81,6 +82,8 @@ const alreadyLead = () => {
 const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 const LeadPopup = () => {
+  // Every version of this popup promises a free call. With the calls off, it stays shut.
+  const bookingsOpen = useBookingsOpen();
   const { pathname, search } = useLocation();
   const { isModalOpen, isSubmitted } = useLead() || {};
   const { user, loginModalOpen } = useAuth() || {};
@@ -187,6 +190,7 @@ const LeadPopup = () => {
     return undefined;
   };
 
+  if (!bookingsOpen) return null;
   if (typeof document === 'undefined') return null;
 
   return createPortal(

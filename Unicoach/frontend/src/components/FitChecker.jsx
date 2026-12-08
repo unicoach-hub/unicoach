@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { ArrowRight, Check } from 'lucide-react';
 
 // Rough yearly cost (tuition + living, ₹ lakh) and usual IELTS ask for a master's.
@@ -17,6 +18,7 @@ const COUNTRIES = [
 
 // "Check before you apply": budget + IELTS in, likely countries out, with a stamp
 const FitChecker = () => {
+  const bookingsOpen = useBookingsOpen();
   const [budget, setBudget] = useState(25);
   const [ielts, setIelts] = useState(6.5);
 
@@ -72,10 +74,12 @@ const FitChecker = () => {
             </div>
           </div>
 
+          {bookingsOpen && (
           <Link to="/book-consultation" className="group mt-6 inline-flex items-center gap-3 rounded-full bg-[#16130F] text-white pl-6 pr-2 py-2 text-[15px] font-semibold">
             Get my exact shortlist
             <span className="w-9 h-9 rounded-full bg-white text-[#16130F] grid place-items-center transition-transform group-hover:translate-x-1"><ArrowRight className="w-4 h-4" /></span>
           </Link>
+          )}
           <p className="mt-4 text-[12px] text-[#16130F]/55">Indicative yearly cost (tuition + living) for a master&apos;s. Not admission advice.</p>
         </div>
       </div>

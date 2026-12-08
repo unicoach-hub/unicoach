@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, GraduationCap, Phone } from 'lucide-react';
 import { PillButton } from './ui/PillButton';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 
 /**
  * StudyAbroadCTA — Reusable inline CTA banner for all Study Abroad pages.
@@ -16,6 +17,8 @@ const StudyAbroadCTA = ({
   title, 
   description 
 }) => {
+  // Calls switched off: drop the whole banner
+  const bookingsOpen = useBookingsOpen();
   const defaultTitle = country 
     ? `Start Your ${country} Study Journey Today` 
     : 'Start Your Study Abroad Journey Today';
@@ -23,6 +26,8 @@ const StudyAbroadCTA = ({
   const defaultDescription = country
     ? `Get personalized guidance from our expert counsellors on admissions, scholarships, visa processes, and more for studying in ${country}. Book free counselling now.`
     : 'Get personalized guidance from our expert counsellors on admissions, scholarships, visa processes, and more. Book free counselling now.';
+
+  if (!bookingsOpen) return null;
 
   return (
     <motion.div 

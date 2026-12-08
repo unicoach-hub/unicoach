@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, ArrowRight, ArrowDown, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLead } from '../context/LeadContext';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 // Preloaded critical LCP asset from public directory for instant discovery
 const heroImg = '/image.webp';
 // Phones get the 800px copy (22 KB) instead of the 1200px one; matches the preload in index.html
@@ -14,6 +15,7 @@ import { MiniSearchDemo, MiniChatDemo } from './HeroMiniDemos';
 import { TEAM_MENTORS, TEAM_MENTOR_NAMES, mentorLook } from '../utils/teamMentors';
 
 export const Hero = ({ onOpenModal }) => {
+  const bookingsOpen = useBookingsOpen();
   const { openEligibilityModal } = useLead();
   const handleOpen = onOpenModal || (() => openEligibilityModal('Hero Banner'));
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -318,6 +320,7 @@ export const Hero = ({ onOpenModal }) => {
               className="flex flex-wrap items-center gap-3 sm:gap-4 mb-7"
             >
               {/* Primary Black Pill with White Circle Arrow - matching 'Start My Page ->' */}
+              {bookingsOpen && (
               <button
                 type="button"
                 onClick={handleOpen}
@@ -328,6 +331,7 @@ export const Hero = ({ onOpenModal }) => {
                   <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-black stroke-[2.5]" />
                 </span>
               </button>
+              )}
 
               {/* Secondary White Pill with Orange Border & Down Arrow - goes to Priority DM page */}
               <Link

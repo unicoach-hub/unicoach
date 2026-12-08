@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BookOkCta } from '../components/desi/BookOkCta';
+import { BookingsPausedNotice } from '../components/BookingsPausedNotice';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 
 /*
  * Career counselling landing page in the "railway station" Desi Pop look:
@@ -41,13 +43,22 @@ const CHAI_POINTS = [
   { title: 'Agla kadam', text: 'Call ke end tak saaf next steps.' },
 ];
 
-const BookButton = ({ className = '' }) => (
+const BookButton = ({ className = '' }) => {
+  if (!useBookingsOpen()) return null;
+  return (
   <Link to={BOOK} className={`inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#D0362E] hover:bg-[#B52A23] text-white text-[14px] font-bold shadow-[3px_3px_0_#16130F] transition-colors ${className}`}>
     Free call book karo <ArrowRight size={15} />
   </Link>
-);
+  );
+};
+
+// the small "take this ticket" button on each card
+const TicketButton = () => (useBookingsOpen() ? (
+  <Link to={BOOK} className="px-3.5 py-1.5 rounded-full bg-[#16130F] text-white text-[12.5px] font-bold hover:bg-black">Ye ticket lo</Link>
+) : null);
 
 const CareerCounsellingPage = () => {
+  const bookingsOpen = useBookingsOpen();
   useEffect(() => {
     document.title = 'Free Career Counselling: Stream, Course, India or Abroad | UniCoach';
     window.scrollTo(0, 0);
@@ -65,7 +76,9 @@ const CareerCounsellingPage = () => {
           <div className="mt-6 grid lg:grid-cols-[1.3fr_1fr] gap-6 lg:gap-12 items-end">
             <h1 className="font-urbanist font-black text-[44px] sm:text-[64px] leading-[0.95] tracking-[-0.04em]">Agla station: tumhara career.</h1>
             <div>
-              <p className="text-[15px] sm:text-[16px] font-medium max-w-md">Kaunsi train pakadni hai, ye platform pe khade hokar mat socho. Ek mentor se free mein poocho, phir ticket lo.</p>
+              <p className="text-[15px] sm:text-[16px] font-medium max-w-md">{bookingsOpen
+                ? 'Kaunsi train pakadni hai, ye platform pe khade hokar mat socho. Ek mentor se free mein poocho, phir ticket lo.'
+                : 'Abhi hamari calls band hain. Apna sawaal Priority DM par bhejo, counsellor wahin jawab dega.'}</p>
               <BookButton className="mt-4" />
             </div>
           </div>
@@ -77,7 +90,8 @@ const CareerCounsellingPage = () => {
                 {['Gaadi / Train', 'Kahan se / To', 'Platform', 'Status'].map((h) => <span key={h} role="columnheader" className="px-5 py-3 font-semibold">{h}</span>)}
               </div>
               {DEPARTURES.map((d) => (
-                <Link key={d.train} to={d.link} role="row" className="grid grid-cols-[1.3fr_1.3fr_0.6fr_0.9fr] items-center border-b border-white/5 last:border-0 hover:bg-white/5 text-[17px]">
+                // with the calls off, the "ask a mentor" row goes to Priority DM instead
+                <Link key={d.train} to={!bookingsOpen && d.link === BOOK ? '/priority-dm' : d.link} role="row" className="grid grid-cols-[1.3fr_1.3fr_0.6fr_0.9fr] items-center border-b border-white/5 last:border-0 hover:bg-white/5 text-[17px]">
                   <span role="cell" className="px-5 py-3 font-bold text-[#F2B705]">{d.train}</span>
                   <span role="cell" className="px-5 py-3 font-semibold text-white">{d.to}</span>
                   <span role="cell" className="px-5 py-3 font-semibold text-white">{d.platform}</span>
@@ -102,7 +116,7 @@ const CareerCounsellingPage = () => {
                 <p className="mt-2 text-[14px] leading-relaxed flex-1 opacity-90">{t.text}</p>
                 <div className="mt-5 pt-3 border-t-2 border-dashed flex items-center justify-between" style={{ borderColor: t.fg === INK ? '#16130F55' : '#FFFFFF66' }}>
                   <span className="font-['Khand',sans-serif] text-[17px] font-bold">Kiraya: ₹0</span>
-                  <Link to={BOOK} className="px-3.5 py-1.5 rounded-full bg-[#16130F] text-white text-[12.5px] font-bold hover:bg-black">Ye ticket lo</Link>
+                  <TicketButton />
                 </div>
               </article>
             ))}
@@ -152,7 +166,7 @@ const CareerCounsellingPage = () => {
       {/* 5. Truck-art CTA */}
       <section className="bg-[#FFF6E5] px-4 sm:px-6 py-14">
         <div className="max-w-[1180px] mx-auto">
-          <BookOkCta to={BOOK} />
+          {bookingsOpen ? <BookOkCta to={BOOK} /> : <BookingsPausedNotice />}
         </div>
       </section>
     </main>

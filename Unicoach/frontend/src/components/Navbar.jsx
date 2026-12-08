@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     ChevronDown, ChevronRight, Menu, X, Search, LayoutDashboard, LogOut,
@@ -686,7 +687,26 @@ const NavToolRow = ({ tool, onSelect, tone = MENU_TONES[0] }) => {
     );
 };
 
+/**
+ * With the counselling calls switched off, the menu must not offer them.
+ * Sections left with nothing in them are dropped too, so no empty tab appears.
+ */
+const BOOKING_PATH = '/book-consultation';
+const dropBookingItems = (items = []) => items.filter((i) => i?.path !== BOOKING_PATH);
+const sectionsWithoutBooking = (data) => Object.fromEntries(
+  Object.entries(data)
+    .map(([key, section]) => [key, { ...section, items: dropBookingItems(section.items) }])
+    .filter(([, section]) => section.items.length > 0),
+);
+const categoriesWithoutBooking = (list) => list
+  .map((c) => ({ ...c, items: dropBookingItems(c.items) }))
+  .filter((c) => c.items.length > 0);
+
 const Navbar = () => {
+    const bookingsOpen = useBookingsOpen();
+    const resourceData = bookingsOpen ? resourceDataExtended : sectionsWithoutBooking(resourceDataExtended);
+    const aiTools = bookingsOpen ? aiToolsNavData : categoriesWithoutBooking(aiToolsNavData);
+
     const { user, logout, openLoginModal } = useAuth();
     const { openEligibilityModal, verifiedLead, clearLead } = useLead();
 
@@ -1212,8 +1232,11 @@ const Navbar = () => {
                                     {/* RESOURCES dropdown */}
                                     <AnimatePresence>
                                         {activeDropdown === link.name && link.type === 'resources' && (() => {
-                                            const tab = resourceDataExtended[activeResourceTab];
-                                            const meta = RESOURCE_META[activeResourceTab] || RESOURCE_META.OTHER;
+                                            // the open tab can disappear (its only link was the booking page)
+                                            const tabKeyShown = resourceData[activeResourceTab] ? activeResourceTab : Object.keys(resourceData)[0];
+                                            const tab = resourceData[tabKeyShown];
+                                            const meta = RESOURCE_META[tabKeyShown] || RESOURCE_META.OTHER;
+                                            if (!tab) return null;
                                             return (
                                             <motion.div
                                                 initial={{ opacity: 0, y: 15, scale: 0.98 }}
@@ -1227,8 +1250,8 @@ const Navbar = () => {
                                                 {/* Left: resource categories, each in its own poster colour */}
                                                 <div className="w-[200px] flex-shrink-0 bg-white border-r-[3px] border-[#16130F] p-3.5 flex flex-col gap-1.5">
                                                     <p className="px-2 pb-1 font-urbanist font-extrabold text-[15px] leading-none text-[#D0362E]">Kaam ki cheezein</p>
-                                                    {Object.keys(resourceDataExtended).map((tabKey) => {
-                                                        const isActiveTab = activeResourceTab === tabKey;
+                                                    {Object.keys(resourceData).map((tabKey) => {
+                                                        const isActiveTab = tabKeyShown === tabKey;
                                                         const [bg, fg] = (RESOURCE_META[tabKey] || RESOURCE_META.OTHER).tone;
                                                         return (
                                                             <button
@@ -1303,7 +1326,7 @@ const Navbar = () => {
                                                 onMouseLeave={close}
                                             >
                                                 <div className="grid grid-cols-2 gap-x-8">
-                                                    {aiToolsNavData.map((category, cIdx) => (
+                                                    {aiTools.map((category, cIdx) => (
                                                         <div key={cIdx} className="min-w-0">
                                                             <div className="px-3 pb-2.5 mb-2 border-b-2 border-[#16130F]">
                                                                 <p className="font-urbanist font-extrabold text-[14px] leading-none text-[#D0362E]">{TOOL_SECTION_HI[category.title] || ''}</p>
@@ -1650,7 +1673,7 @@ const Navbar = () => {
                                     >
                                         <div className="space-y-3 pt-1">
                                             {/* Grouped Tool Cards */}
-                                            {aiToolsNavData.map((category, cIdx) => (
+                                            {aiTools.map((category, cIdx) => (
                                                 <div key={cIdx} className="space-y-1.5">
                                                     <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.08em] px-2 pt-2">
                                                         {category.title}
@@ -1748,7 +1771,7 @@ const Navbar = () => {
                                                 </div>
                                                 <ChevronRight size={14} />
                                             </Link>
-                                            {Object.entries(resourceDataExtended).map(([key, section]) => (
+                                            {Object.entries(resourceData).map(([key, section]) => (
                                                 <div key={key} className="space-y-1.5">
                                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">{section.title}</p>
                                                     <div className="grid grid-cols-2 gap-2">

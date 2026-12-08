@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Phone, Plane } from 'lucide-react';
 import { useLead } from '../context/LeadContext';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import PriorityDmModal from './PriorityDmModal';
 import { TEAM_MENTORS } from '../utils/teamMentors';
 
@@ -25,10 +26,16 @@ const BARS = [3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 
 const Notch = ({ className }) => <span aria-hidden="true" className={`absolute w-8 h-8 rounded-full bg-[#FAF9F6] border-[3px] border-[#16130F] ${className}`} />;
 
 export const FinalCTA = ({ onOpenModal }) => {
+  // The whole boarding pass is about the free call — fare, 60 min, the crew you'd meet.
+  // With the calls off there is nothing here to keep; the hero still offers Priority DM.
+  const bookingsOpen = useBookingsOpen();
   const { openEligibilityModal } = useLead();
   const handleOpen = onOpenModal || (() => openEligibilityModal('Final CTA Banner'));
   const [isPriorityDmOpen, setIsPriorityDmOpen] = useState(false);
   const reduced = useReducedMotion();
+
+
+  if (!bookingsOpen) return null;
 
   return (
     <section className="pt-2 sm:pt-4 pb-12 sm:pb-16 bg-[#FAF9F6] w-full max-w-full overflow-hidden">

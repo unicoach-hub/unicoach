@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useBookingsOpen } from '../hooks/useBookingsOpen';
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { UsVisa, SchengenVisa, AuVisa } from './VisaStickers';
@@ -346,6 +347,7 @@ const Leaf = ({ turn }) => {
 };
 
 const PassportJourney = () => {
+  const bookingsOpen = useBookingsOpen();
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -465,12 +467,14 @@ const PassportJourney = () => {
                   <p className="mt-1 text-[12.5px] sm:text-[13.5px] leading-snug flex gap-1.5" style={{ color: MUTED }}><Check size={15} className="shrink-0 mt-0.5 text-[#1E8A5A]" strokeWidth={3} />{REFUSALS[step.key].fix}</p>
                 </div>
                 <p className="hidden sm:block mt-3 text-[13px] font-semibold" style={{ color: step.color }}>Refused before? Your file can still be fixed.</p>
+                {bookingsOpen && (
                 <Link to={step.to} className="no-shine mt-3 sm:mt-5 inline-flex items-center gap-3 h-11 sm:h-14 pl-5 sm:pl-6 pr-1.5 sm:pr-2 rounded-full border-2 bg-transparent text-[14px] sm:text-[16px] font-semibold transition-colors border-[#16130F] text-[#16130F] hover:bg-[#16130F] hover:text-white group">
                   {step.cta}
                   <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full grid place-items-center text-white bg-[#16130F] transition-colors group-hover:bg-[#DE5C2B]">
                     <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
+                )}
               </motion.div>
               )}
             </AnimatePresence>
