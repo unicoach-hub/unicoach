@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView, useReducedMotion, animate } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -462,6 +463,7 @@ const ProductScene = ({ accent, running }) => {
 const SCENES = [SessionScene, DmScene, DashboardScene, DiscoverScene, BundleScene, ProductScene];
 
 export const MentorFlashSection = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   const [activeTab, setActiveTab] = useState(0);
   const [selectedTheme, setSelectedTheme] = useState('orange');
   const [autoPlay, setAutoPlay] = useState(true);
@@ -563,6 +565,7 @@ export const MentorFlashSection = () => {
               })}
             </div>
 
+            {applicationsOpen && (
             <Link
               to="/unicoach/apply"
               className="mt-5 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#16130F] text-white text-[15px] font-bold border-[3px] border-[#16130F] shadow-[4px_4px_0_#DE5C2B] hover:-translate-y-0.5 transition-transform"
@@ -570,6 +573,7 @@ export const MentorFlashSection = () => {
               <span>Launch your page</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
+            )}
           </div>
 
           {/* ════════ ANIMATED STORY FOR THE ACTIVE FEATURE ════════ */}

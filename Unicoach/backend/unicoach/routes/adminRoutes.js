@@ -70,6 +70,22 @@ router.get('/notifications', getAllNotifications);
 router.post('/notifications', sendMentorNotification);
 router.delete('/notifications/:notificationId', deleteNotification);
 
+// Creator programme door: open or shut new creator applications
+const Settings = require('../../models/Settings');
+router.get('/platform-settings', async (req, res) => {
+  const settings = await Settings.findOne().select('unicoachApplicationsOpen').lean();
+  res.json({ applicationsOpen: settings?.unicoachApplicationsOpen !== false });
+});
+router.patch('/platform-settings', async (req, res) => {
+  const applicationsOpen = Boolean(req.body?.applicationsOpen);
+  const settings = await Settings.findOneAndUpdate(
+    {},
+    { $set: { unicoachApplicationsOpen: applicationsOpen } },
+    { new: true, upsert: true }
+  ).select('unicoachApplicationsOpen').lean();
+  res.json({ applicationsOpen: settings.unicoachApplicationsOpen !== false });
+});
+
 // Student Reviews (read and remove abusive ones)
 router.get('/reviews', getAllReviews);
 router.delete('/reviews/:reviewId', deleteReview);

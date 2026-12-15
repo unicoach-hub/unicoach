@@ -101,6 +101,7 @@ import { TimezoneOptions } from '../components/TimezoneOptions';
 import ProductTour from '../../components/ProductTour';
 import useFirstVisitTour from '../../hooks/useFirstVisitTour';
 import TutorialVideo from '../../components/ui/TutorialVideo';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 const InstagramIcon = ({ className = "w-4 h-4" }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -290,6 +291,7 @@ const CreatorAnalyticsChartsView = ({ stats = {}, services = [], earnings = [] }
 };
 
 const UnicoachDashboardPage = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   const { handle: paramHandle } = useParams();
   const navigate = useNavigate();
   const { user, loading: authLoading, openLoginModal } = useAuth();
@@ -1853,6 +1855,7 @@ const UnicoachDashboardPage = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
 
+          {applicationsOpen && (
           <div className="pt-5 border-t border-slate-100 space-y-2">
             <p className="text-xs text-slate-500 font-medium">
               Want to mentor international students?
@@ -1865,6 +1868,7 @@ const UnicoachDashboardPage = () => {
               <span>Apply as a Mentor (0% Platform Fee)</span>
             </Link>
           </div>
+          )}
         </div>
       </div>
     );
@@ -1941,6 +1945,7 @@ const UnicoachDashboardPage = () => {
           </p>
 
           <div className="space-y-3">
+            {applicationsOpen && (
             <Link
               to="/unicoach/apply"
               className="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
@@ -1948,6 +1953,7 @@ const UnicoachDashboardPage = () => {
               <Sparkles className="w-4 h-4" />
               <span>Apply as a Mentor (0% Fee)</span>
             </Link>
+            )}
 
             <button
               onClick={handleInstantSetup}

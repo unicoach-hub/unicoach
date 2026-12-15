@@ -11,6 +11,11 @@ const { uploadResource } = require('../services/uploadService');
 router.get('/directory', bookingController.getPublicDirectory);
 
 // ── Mentor Application / Onboarding ──
+// The site asks this before showing any "become a creator" button
+router.get('/platform-status', async (req, res) => {
+  const applicationsOpen = await bookingController.areApplicationsOpen();
+  res.json({ applicationsOpen });
+});
 router.post('/apply', bookingController.applyAsMentor);
 router.post('/upload-verification-doc', uploadResource.single('file'), bookingController.uploadVerificationDoc);
 

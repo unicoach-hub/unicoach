@@ -74,6 +74,10 @@ const settingsSchema = new mongoose.Schema({
   paypalClientSecret: { type: String, default: '' },
   paypalMode: { type: String, enum: ['sandbox', 'live'], default: 'sandbox' },
 
+  // Creator programme: when false, nobody new can apply to become a mentor.
+  // Mentors already on the platform keep working; only the application door is shut.
+  unicoachApplicationsOpen: { type: Boolean, default: true },
+
   // 📞 AI calls (Bolna agent Riya). The API key and webhook secret stay in the server env.
   aiCall: {
     autoEnabled: { type: Boolean, default: false }, // call every new website lead

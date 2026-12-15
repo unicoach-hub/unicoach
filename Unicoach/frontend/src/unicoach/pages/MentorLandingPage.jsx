@@ -15,8 +15,10 @@ import { ZeroFeeBanner } from '../components/ZeroFeeBanner';
 import { MentorTestimonialSection } from '../components/MentorTestimonialSection';
 import { StationSign } from '../../components/desi/DesiKit';
 import TutorialVideo from '../../components/ui/TutorialVideo';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 const MentorLandingPage = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   return (
     <div className="min-h-screen bg-[#FFF6E5] text-[#16130F]">
       
@@ -37,11 +39,13 @@ const MentorLandingPage = () => {
           </div>
           <TutorialVideo src="/videos/tutorials/creator-program.mp4" poster="/videos/tutorials/creator-program-poster.jpg"
             title="UniCoach Creator Program: how it works" duration="2 min" sound className="w-full" />
+          {applicationsOpen && (
           <div className="text-center mt-6">
             <Link to="/unicoach/apply" className="inline-flex items-center gap-2 bg-[#16130F] text-white font-bold text-[15px] px-6 py-3 rounded-full hover:bg-[#2b261f] transition">
               Apply as a mentor <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+          )}
         </div>
       </section>
 
@@ -86,6 +90,7 @@ const MentorLandingPage = () => {
           <p className="text-[#2A251E] text-[16px] sm:text-[18px] font-medium leading-relaxed max-w-lg mx-auto mb-8">
             Create your public storefront in under 2 minutes. Set your services, connect your calendar, and start accepting bookings today.
           </p>
+          {applicationsOpen && (
           <Link
             to="/unicoach/apply"
             className="group inline-flex items-center gap-3 sm:gap-4 bg-[#16130F] text-white pl-6 sm:pl-8 pr-3 sm:pr-4 py-3 sm:py-3.5 rounded-full font-bold text-[16px] sm:text-lg border-[3px] border-[#16130F] shadow-[4px_4px_0_#DE5C2B] hover:-translate-y-0.5 transition-transform cursor-pointer"
@@ -95,6 +100,7 @@ const MentorLandingPage = () => {
               <ArrowRight className="w-4.5 h-4.5" strokeWidth={3} />
             </span>
           </Link>
+          )}
         </div>
       </section>
 

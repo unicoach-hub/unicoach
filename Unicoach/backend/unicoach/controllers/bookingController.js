@@ -779,8 +779,29 @@ const normalizeSocialLink = (platform, raw) => {
   return { platform: p, url: `${SOCIAL_BASE[p]}${h}` };
 };
 
+// Shown to anyone who tries to apply while we are not taking new creators.
+const APPLICATIONS_CLOSED_MESSAGE =
+  'We are not taking new creator applications at the moment. '
+  + 'Please write to support@unicoach.com and we will let you know when applications reopen.';
+
+// False only when an admin has closed the door in admin -> UniCoach.
+const areApplicationsOpen = async () => {
+  try {
+    const Settings = require('../../models/Settings');
+    const settings = await Settings.findOne().select('unicoachApplicationsOpen').lean();
+    return settings?.unicoachApplicationsOpen !== false;
+  } catch (err) {
+    // If the settings read fails, keep the door open rather than turning real people away
+    console.warn('[Apply] could not read application settings:', err.message);
+    return true;
+  }
+};
+
 const applyAsMentor = async (req, res) => {
   try {
+    if (!(await areApplicationsOpen())) {
+      return res.status(503).json({ error: APPLICATIONS_CLOSED_MESSAGE, applicationsOpen: false });
+    }
     const { validateHandle } = require('../middlewares/slugValidator');
     const {
       name,
@@ -1296,6 +1317,8 @@ module.exports = {
   getStudentQueryStatus,
   getPublicDirectory,
   applyAsMentor,
+  areApplicationsOpen,
+  APPLICATIONS_CLOSED_MESSAGE,
   uploadVerificationDoc,
   downloadDigitalAsset,
   bookCourseMentorDirect,

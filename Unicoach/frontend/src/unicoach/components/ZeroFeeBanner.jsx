@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Zap, ArrowRight, Percent } from 'lucide-react';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 // Desi Pop: flat mustard poster card with ink border, hard shadow and coloured fact tiles
 const TILES = [
@@ -9,6 +10,7 @@ const TILES = [
 ];
 
 export const ZeroFeeBanner = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   return (
     <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-12 bg-[#FFF6E5] select-none">
       <div className="max-w-[1340px] mx-auto">
@@ -71,6 +73,7 @@ export const ZeroFeeBanner = () => {
                 Takes less than 2 minutes to create your public storefront and start accepting bookings.
               </p>
 
+              {applicationsOpen && (
               <Link
                 to="/unicoach/apply"
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#16130F] text-white font-bold text-[15px] border-[3px] border-[#16130F] shadow-[4px_4px_0_#DE5C2B] transition-transform hover:-translate-y-0.5 cursor-pointer"
@@ -78,6 +81,7 @@ export const ZeroFeeBanner = () => {
                 <span>Create Your Storefront</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
+              )}
             </div>
 
           </div>

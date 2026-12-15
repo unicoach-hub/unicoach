@@ -42,6 +42,7 @@ import { API_BASE_URL } from '../config';
 import JourneyTracker from './JourneyTracker';
 import TutorialVideo from './ui/TutorialVideo';
 import { clearUserStorage } from '../utils/userStorage';
+import { useCreatorApplicationsOpen } from '../hooks/useCreatorApplicationsOpen';
 
 const API_URL = API_BASE_URL;
 
@@ -155,6 +156,7 @@ export const DEFAULT_DAILY_TASKS = [
 ];
 
 const UserDashboard = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   const { user, token, updateUser, logout, openLoginModal } = useAuth();
   // First-visit tour of the student dashboard (skippable; "Take a tour" replays it)
   const studentTour = useFirstVisitTour(user?._id || user?.id ? `student:${user._id || user.id}` : null, !!user);
@@ -1768,6 +1770,9 @@ ${name || 'Candidate'}`;
                 })()}
 
                 {/* ── MENTOR STUDIO PROMOTION ── */}
+                {/* Existing mentors always see their Studio link; the "become a mentor"
+                    pitch only shows while we are taking new creators. */}
+                {(isMentorAccount || applicationsOpen) && (
                 <div className="bg-[#16130F] text-white rounded-[24px] border-2 border-[#16130F] shadow-[4px_4px_0_#DE5C2B] p-6 md:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                   <div className="max-w-2xl">
                     <p className="text-[13px] font-bold text-[#F2B705]">Bahar padh rahe ho? Mentor bano</p>
@@ -1782,6 +1787,7 @@ ${name || 'Candidate'}`;
                     {isMentorAccount ? 'Mentor Studio kholo' : 'Mentor bano'} <ArrowRight size={16} />
                   </button>
                 </div>
+                )}
               </motion.div>
             )}
 

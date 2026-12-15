@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock3, XCircle, Loader2, ArrowRight, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getMyMentorProfile } from '../api/unicoachApi';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 // Where a mentor's application stands (linked from the application / approval emails)
 const STATUS = {
@@ -33,6 +34,7 @@ const STEPS = [
 ];
 
 const MentorApplicationStatusPage = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   const { user, loading: authLoading, openLoginModal } = useAuth();
   const [state, setState] = useState({ loading: true, mentor: null, error: '' });
 
@@ -75,9 +77,11 @@ const MentorApplicationStatusPage = () => {
             <div className="text-center py-6">
               <p className="text-slate-700 font-semibold">No mentor application found for {user.email}.</p>
               <p className="text-slate-500 text-sm mt-1">Signed in with a different email? Sign out and use the one from your application.</p>
+              {applicationsOpen && (
               <Link to="/unicoach/apply" className="mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#DE5C2B] hover:bg-[#C04A1D] text-white font-bold text-[14px]">
                 Apply as a mentor <ArrowRight size={16} />
               </Link>
+              )}
             </div>
           ) : (
             <>

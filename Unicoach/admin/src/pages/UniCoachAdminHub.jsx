@@ -115,6 +115,10 @@ const REFUNDABLE_BOOKING_STATES = ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'];
 
 const UniCoachAdminHub = () => {
   const [activeTab, setActiveTab] = useState('mentors');
+  // The creator front door: off means nobody new can apply. Mentors already
+  // on the platform keep working either way.
+  const [applicationsOpen, setApplicationsOpen] = useState(true);
+  const [savingDoor, setSavingDoor] = useState(false);
   const [loading, setLoading] = useState(false);
   const [overview, setOverview] = useState(null);
 
@@ -1690,6 +1694,30 @@ const UniCoachAdminHub = () => {
     }
   ];
 
+  useEffect(() => {
+    API.get('/admin/unicoach/platform-settings')
+      .then(({ data }) => setApplicationsOpen(data.applicationsOpen !== false))
+      .catch(() => {});
+  }, []);
+
+  const toggleApplications = async (next) => {
+    setSavingDoor(true);
+    const previous = applicationsOpen;
+    setApplicationsOpen(next);
+    try {
+      const { data } = await API.patch('/admin/unicoach/platform-settings', { applicationsOpen: next });
+      setApplicationsOpen(data.applicationsOpen !== false);
+      message.success(next
+        ? 'New creator applications are open again.'
+        : 'New creator applications are closed. Existing mentors are not affected.');
+    } catch (e) {
+      setApplicationsOpen(previous);
+      message.error(e.response?.data?.error || 'Could not change this');
+    } finally {
+      setSavingDoor(false);
+    }
+  };
+
   return (
     <div>
       {/* Header */}
@@ -1698,6 +1726,18 @@ const UniCoachAdminHub = () => {
         subtitle="Manage verified mentors, review applications, inspect student bookings, and monitor financial escrow."
         extra={
           <>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginRight: 12 }}>
+              <Switch
+                checked={applicationsOpen}
+                loading={savingDoor}
+                onChange={toggleApplications}
+                checkedChildren="Open"
+                unCheckedChildren="Closed"
+              />
+              <Tooltip title="Off: nobody new can apply to become a creator. Mentors already on the platform keep working, and their bookings and payouts are untouched.">
+                <span style={{ fontSize: 13, fontWeight: 600 }}>New creator applications</span>
+              </Tooltip>
+            </span>
             <Button
               type="primary"
               icon={<NotificationOutlined />}

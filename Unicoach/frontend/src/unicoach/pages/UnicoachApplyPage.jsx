@@ -7,6 +7,7 @@ import CountrySelect from '../../components/ui/CountrySelect';
 import TutorialVideo from '../../components/ui/TutorialVideo';
 import SuggestInput from '../../components/ui/SuggestInput';
 import { API_BASE_URL } from '../../config';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 import { 
   ShieldCheck, 
   ArrowLeft, 
@@ -56,6 +57,7 @@ const INDIAN_STATES = [
 ];
 
 const UnicoachApplyPage = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -526,6 +528,38 @@ const UnicoachApplyPage = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Applications are shut from admin -> UniCoach. Anyone who still has the link
+  // gets a straight answer instead of a long form the server would refuse.
+  if (!applicationsOpen) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] text-slate-900 pt-28 pb-24 px-4 sm:px-6 lg:px-10">
+        <div className="max-w-xl mx-auto bg-white rounded-2xl border border-amber-200 shadow-sm p-8 text-center">
+          <h1 className="font-urbanist text-[26px] font-black text-[#16130F]">
+            We&apos;re not taking new creators right now
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+            Thank you for wanting to mentor on UniCoach. We have paused new creator
+            applications for a short while so we can look after the mentors already
+            on the platform properly.
+          </p>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
+            Write to us at{' '}
+            <a href="mailto:support@unicoach.com" className="font-semibold text-[#DE5C2B] underline">
+              support@unicoach.com
+            </a>{' '}
+            and we will tell you the moment applications open again.
+          </p>
+          <Link
+            to="/unicoach"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#16130F] text-white font-bold text-[14px]"
+          >
+            Back to UniCoach
+          </Link>
         </div>
       </div>
     );

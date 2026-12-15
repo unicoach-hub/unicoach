@@ -10,8 +10,10 @@ import { motion } from 'framer-motion';
 import { Star, ArrowRight, ArrowDown, Zap } from 'lucide-react';
 import { InteractiveCreatorMasonry } from './InteractiveCreatorMasonry';
 import { StationSign, Sticker } from '../../components/desi/DesiKit';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 export const MentorHeroSection = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   return (
     <section className="relative bg-[#FFF6E5] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-12 overflow-hidden">
 
@@ -68,6 +70,7 @@ export const MentorHeroSection = () => {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-wrap items-center gap-4 mb-8"
           >
+            {applicationsOpen && (
             <Link
               to="/unicoach/apply"
               className="group inline-flex items-center gap-3 bg-[#16130F] text-white pl-6 pr-3 py-3 rounded-full font-bold text-[16px] border-[3px] border-[#16130F] shadow-[4px_4px_0_#DE5C2B] hover:-translate-y-0.5 transition-transform cursor-pointer"
@@ -77,6 +80,7 @@ export const MentorHeroSection = () => {
                 <ArrowRight className="w-4 h-4" strokeWidth={3} />
               </span>
             </Link>
+            )}
 
             <a
               href="#mentor-features"

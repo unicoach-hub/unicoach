@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { TEAM_MENTORS, mentorLook } from '../../utils/teamMentors';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 const FLAGS = { Europe: 'eu', Ireland: 'ie', Australia: 'au', USA: 'us', UK: 'gb', Canada: 'ca', Germany: 'de' };
 
@@ -13,7 +14,9 @@ const TONES = ['#D0362E', '#F2B705', '#14837E', '#B8285B', '#DE5C2B', '#2B3FA0']
  * they are joining a real group of people, not an empty platform.
  * Desi Pop: white ground, ink-bordered photo cards with poster-colour hard shadows.
  */
-export const MentorPeersSection = () => (
+export const MentorPeersSection = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
+  return (
   <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-12 bg-white">
     <div className="max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8 sm:mb-10">
@@ -27,12 +30,14 @@ export const MentorPeersSection = () => (
             Students, graduates and working professionals across Ireland, Australia, Europe and the USA. Join them and get your own page next to theirs.
           </p>
         </div>
+        {applicationsOpen && (
         <Link
           to="/unicoach/apply"
           className="inline-flex items-center gap-2 self-start sm:self-auto h-12 px-6 rounded-full bg-[#16130F] text-white text-[15px] font-bold border-[3px] border-[#16130F] shadow-[4px_4px_0_#DE5C2B] hover:-translate-y-0.5 transition-transform whitespace-nowrap"
         >
           Apply as a mentor <ArrowRight className="w-4 h-4" strokeWidth={3} />
         </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
@@ -70,4 +75,5 @@ export const MentorPeersSection = () => (
       </div>
     </div>
   </section>
-);
+  );
+};

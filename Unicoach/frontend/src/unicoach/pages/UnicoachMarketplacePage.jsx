@@ -13,10 +13,12 @@ import { Search, ArrowRight } from 'lucide-react';
 import '../../components/desi/desi.css';
 
 import CapIcon from '../../components/ui/CapIcon';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 // How many mentors the landing page shows before "See all mentors"
 const PREVIEW_COUNT = 6;
 
 const UnicoachMarketplacePage = () => {
+  const applicationsOpen = useCreatorApplicationsOpen();
   // /unicoach#mentors-grid (e.g. the homepage "Mentors" card) opens straight at the mentor directory
   useScrollToHash('mentors-grid');
   const navigate = useNavigate();
@@ -110,12 +112,14 @@ const UnicoachMarketplacePage = () => {
             See all {allMentorsCount > PREVIEW_COUNT ? `${allMentorsCount} ` : ''}mentors
             <ArrowRight className="w-4 h-4" />
           </Link>
+          {applicationsOpen && (
           <Link
             to="/unicoach/apply"
             className="px-6 py-3.5 rounded-full bg-[#F2B705] text-[#16130F] border-[3px] border-[#16130F] shadow-[5px_5px_0_#16130F] text-[15px] font-bold hover:-translate-y-0.5 transition-transform"
           >
             Become a mentor
           </Link>
+          )}
         </div>
 
       </section>
