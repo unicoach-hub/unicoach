@@ -1110,11 +1110,12 @@ const UnicoachDashboardPage = () => {
 
   // Came from "I'm a mentor" on sign-up: create the page straight away
   useEffect(() => {
+    if (!applicationsOpen) return;
     if (hasNoCreatorProfile && user && new URLSearchParams(window.location.search).get('setup') === '1') {
       handleInstantSetup();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasNoCreatorProfile, user]);
+  }, [hasNoCreatorProfile, user, applicationsOpen]);
 
   const loadDashboard = async (targetHandle) => {
     if (!targetHandle) return;
@@ -1937,33 +1938,55 @@ const UnicoachDashboardPage = () => {
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-[11px] font-bold tracking-wide uppercase mb-3">
             Ready to Mentor?
           </span>
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">
-            Launch Your Storefront
-          </h2>
-          <p className="text-sm text-slate-500 mb-6 leading-relaxed">
-            Hi {user?.name || 'there'}! You haven't set up your UniCoach creator profile yet. Apply today to start hosting 1:1 strategy calls, SOP reviews, and priority DMs with 0% platform fee.
-          </p>
+          {applicationsOpen ? (
+            <>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                Launch Your Storefront
+              </h2>
+              <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+                Hi {user?.name || 'there'}! You haven't set up your UniCoach creator profile yet. Apply today to start hosting 1:1 strategy calls, SOP reviews, and priority DMs with 0% platform fee.
+              </p>
 
-          <div className="space-y-3">
-            {applicationsOpen && (
-            <Link
-              to="/unicoach/apply"
-              className="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Apply as a Mentor (0% Fee)</span>
-            </Link>
-            )}
+              <div className="space-y-3">
+                <Link
+                  to="/unicoach/apply"
+                  className="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Apply as a Mentor (0% Fee)</span>
+                </Link>
 
-            <button
-              onClick={handleInstantSetup}
-              disabled={onboardLoading}
-              className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-700 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              {onboardLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-              <span>Create my mentor page in one click</span>
-            </button>
-          </div>
+                <button
+                  onClick={handleInstantSetup}
+                  disabled={onboardLoading}
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 disabled:opacity-60 text-slate-700 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {onboardLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                  <span>Create my mentor page in one click</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                We&apos;re not taking new creators right now
+              </h2>
+              <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+                Thanks for wanting to mentor on UniCoach. New creator pages are paused for
+                a short while. Write to{' '}
+                <a href="mailto:support@unicoach.com" className="font-semibold text-indigo-600 underline">
+                  support@unicoach.com
+                </a>{' '}
+                and we will tell you as soon as they open again.
+              </p>
+              <Link
+                to="/dashboard"
+                className="w-full py-3 px-5 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2"
+              >
+                Go to my dashboard
+              </Link>
+            </>
+          )}
         </div>
       </div>
     );

@@ -1,14 +1,29 @@
+import { useEffect } from 'react';
 import { Check, GraduationCap, Users } from 'lucide-react';
+import { useCreatorApplicationsOpen } from '../../hooks/useCreatorApplicationsOpen';
 
 const ROLES = [
   { id: 'student', icon: GraduationCap, kicker: 'I want to study abroad', title: 'Student', points: 'Shortlist, scholarships, 1:1 calls' },
   { id: 'mentor', icon: Users, kicker: "I'm already studying abroad", title: 'Mentor', points: 'Guide students and earn, 0% fee' },
 ];
 
-// Two tick cards: Student or Mentor
-const RolePicker = ({ value, onChange }) => (
+// Two tick cards: Student or Mentor.
+// While new creator applications are closed, only Student is offered — signing up
+// as a Mentor goes straight into creating a creator page, which the server refuses.
+const RolePicker = ({ value, onChange }) => {
+  const applicationsOpen = useCreatorApplicationsOpen();
+  const roles = applicationsOpen ? ROLES : ROLES.filter((r) => r.id !== 'mentor');
+
+  // Someone whose last choice was Mentor must not be left on a role that no longer exists
+  useEffect(() => {
+    if (!applicationsOpen && value === 'mentor') onChange('student');
+  }, [applicationsOpen, value, onChange]);
+
+  if (roles.length < 2) return null;
+
+  return (
   <div role="radiogroup" aria-label="I am a" className="grid grid-cols-2 gap-2.5 mb-5">
-    {ROLES.map(({ id, icon: Icon, kicker, title, points }) => {
+    {roles.map(({ id, icon: Icon, kicker, title, points }) => {
       const on = value === id;
       return (
         <button
@@ -30,6 +45,7 @@ const RolePicker = ({ value, onChange }) => (
       );
     })}
   </div>
-);
+  );
+};
 
 export default RolePicker;

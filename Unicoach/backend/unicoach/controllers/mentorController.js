@@ -101,6 +101,13 @@ const createOrUpdateMentor = async (req, res) => {
     }
 
     if (!ownMentor) {
+      // A brand new creator page. The "I'm a mentor" sign-up lands here directly,
+      // so the closed door has to be checked here too, not only on /apply.
+      // An existing creator editing their page never reaches this branch.
+      const { areApplicationsOpen, APPLICATIONS_CLOSED_MESSAGE } = require('./bookingController');
+      if (!(await areApplicationsOpen())) {
+        return res.status(503).json({ error: APPLICATIONS_CLOSED_MESSAGE, applicationsOpen: false });
+      }
       if (!userEmail) {
         return res.status(400).json({ error: 'Your account needs an email address before creating a creator profile.' });
       }
